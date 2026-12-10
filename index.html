@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Disaster Resource Allocation System - Interactive Data Structures & Algorithms Visualizer for Resource Management">
+  <title>Disaster Resource Allocation System (DRAS) — Pure DSA Resource Engine</title>
+  
+  <!-- Modern Typography from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Glow & Grid Elements -->
+  <div class="bg-noise"></div>
+  <div class="glow-orb glow-top-left"></div>
+  <div class="glow-orb glow-bottom-right"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- AUTH OVERLAY — Login Screen                                 -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-card glass-card">
+      <!-- Logo / Brand -->
+      <div class="auth-brand">
+        <div class="auth-brand-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="auth-title">DRAS Core</h2>
+          <p class="auth-subtitle">Disaster Resource Allocation System</p>
+        </div>
+      </div>
+
+      <!-- Role Tabs -->
+      <div class="auth-role-tabs" id="auth-role-tabs">
+        <button class="auth-role-tab active" id="tab-user-btn" onclick="selectAuthRole('user')">
+          <span>👤</span> User Login
+        </button>
+        <button class="auth-role-tab" id="tab-admin-btn" onclick="selectAuthRole('admin')">
+          <span>🛡️</span> Admin Login
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="auth-form" onsubmit="handleLogin(event)" autocomplete="off">
+        <div class="auth-form-title" id="auth-form-title">User Access Portal</div>
+        <p class="auth-form-desc" id="auth-form-desc">Sign in to view available resources and submit requests.</p>
+
+        <!-- Name (only for first-time user registration) -->
+        <div class="auth-field" id="field-name">
+          <label for="auth-name">Full Name</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">👤</span>
+            <input type="text" id="auth-name" placeholder="Enter your full name" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="auth-field" id="field-contact">
+          <label for="auth-contact">Contact Number</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">📞</span>
+            <input type="text" id="auth-contact" placeholder="Enter your contact number" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="auth-field">
+          <label for="auth-password">Password</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">🔒</span>
+            <input type="password" id="auth-password" placeholder="Enter your password" autocomplete="new-password">
+            <button type="button" class="auth-pw-toggle" onclick="togglePasswordVisibility()" title="Show/hide password">👁️</button>
+          </div>
+          <p class="auth-hint" id="auth-hint" style="display:none;"></p>
+          <div id="admin-change-pw-link" style="display:none; text-align:right; margin-top:0.35rem;">
+            <button type="button" onclick="openChangePasswordModal()" style="background:none; border:none; color:var(--cyan-primary); font-size:0.75rem; cursor:pointer; text-decoration:underline;">🔑 Change Admin Password</button>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div class="auth-error" id="auth-error" style="display:none;"></div>
+
+        <!-- Submit -->
+        <button type="submit" class="auth-submit-btn" id="auth-submit-btn">
+          <span id="auth-btn-text">Sign In</span>
+          <span class="auth-btn-arrow">→</span>
+        </button>
+      </form>
+
+      <!-- Footer -->
+      <div class="auth-footer">
+        <span id="auth-role-badge" class="auth-role-badge user-badge">🔵 User Mode</span>
+        <span style="color: var(--text-dim); font-size:0.72rem;">DRAS v2.0 — Secure Access</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Admin Password Modal -->
+  <div id="change-pw-modal" class="auth-overlay" style="display:none; z-index:10000;">
+    <div class="auth-card glass-card" style="max-width:390px; padding:1.75rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">
+        <h3 style="font-size:1.1rem; color:#fff; margin:0; display:flex; align-items:center; gap:0.5rem;">
+          <span>🔑</span> Change Admin Password
+        </h3>
+        <button type="button" onclick="closeChangePasswordModal()" style="background:none; border:none; color:var(--text-dim); font-size:1.4rem; line-height:1; cursor:pointer;" title="Close">&times;</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:1.1rem;">Update your administrator access password. The default password is <code>qwert@123</code>.</p>
+      <form onsubmit="handleChangeAdminPassword(event)">
+        <div class="auth-field">
+          <label>Current Password</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">🔒</span>
+            <input type="password" id="change-pw-current" placeholder="Enter current admin password" required autocomplete="current-password">
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>New Password</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">✨</span>
+            <input type="password" id="change-pw-new" placeholder="Enter new password" required autocomplete="new-password">
+          </div>
+        </div>
+        <div class="auth-field">
+          <label>Confirm New Password</label>
+          <div class="auth-input-wrap">
+            <span class="auth-input-icon">✔️</span>
+            <input type="password" id="change-pw-confirm" placeholder="Confirm new password" required autocomplete="new-password">
+          </div>
+        </div>
+        <div id="change-pw-feedback" class="user-req-feedback" style="display:none; margin-bottom:0.85rem;"></div>
+        <div style="display:flex; gap:0.6rem; margin-top:1rem;">
+          <button type="button" class="btn btn-secondary w-100" onclick="closeChangePasswordModal()" style="padding:0.65rem;">Cancel</button>
+          <button type="submit" class="auth-submit-btn w-100" style="padding:0.65rem; margin-top:0;">Save Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Info Bar (shown when logged in) -->
+  <div id="user-info-bar" class="user-info-bar" style="display:none;">
+    <div class="user-info-inner">
+      <div class="user-info-left">
+        <span id="user-info-avatar" class="user-avatar">👤</span>
+        <div>
+          <span id="user-info-name" class="user-info-name">—</span>
+          <span id="user-info-role" class="user-info-role-badge">User</span>
+        </div>
+      </div>
+      <div class="user-info-actions" style="display:flex; align-items:center; gap:0.5rem;">
+        <button id="admin-change-pw-topbar-btn" class="auth-change-pw-btn" onclick="openChangePasswordModal()" data-admin-only style="display:none;">🔑 Change Password</button>
+        <button class="auth-logout-btn" onclick="logoutUser()">⏏️ Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Wrapper -->
+  <div class="app-layout" id="app-layout" style="display:none;">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h2>DRAS Core</h2>
+          <span class="badge-status">Resource Engine</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" id="nav-overview" data-admin-only onclick="switchTab('overview')">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Executive Overview</span>
+        </button>
+        <button class="nav-item" id="nav-users" data-admin-only onclick="switchTab('users')">
+          <span class="nav-icon">👥</span>
+          <span class="nav-label">User Credentials & Logins</span>
+        </button>
+        <button class="nav-item user-only-nav" id="nav-user-portal" onclick="switchTab('user-portal')" style="display:none;">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">View Resources &amp; Request</span>
+        </button>
+        <div class="nav-heading" data-admin-only>PHASE 1 (CLO1)</div>
+        <button class="nav-item" id="nav-linkedlist" data-admin-only onclick="switchTab('linkedlist')">
+          <span class="nav-icon">📦</span>
+          <span class="nav-label">Resource Inventory (Linked List)</span>
+        </button>
+        <button class="nav-item" id="nav-queuestack" data-admin-only onclick="switchTab('queuestack')">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label">Request Queue & Audit Stack</span>
+        </button>
+        <button class="nav-item" id="nav-expression" data-admin-only onclick="switchTab('expression')">
+          <span class="nav-icon">🧮</span>
+          <span class="nav-label">Demand Evaluator (Stack)</span>
+        </button>
+        <button class="nav-item" id="nav-efficiency" data-admin-only onclick="switchTab('efficiency')">
+          <span class="nav-icon">⏱️</span>
+          <span class="nav-label">Stock Sum (Iter vs Rec)</span>
+        </button>
+        <div class="nav-heading" data-admin-only>PHASE 2 (CLO2)</div>
+        <button class="nav-item" id="nav-commandtree" data-admin-only onclick="switchTab('commandtree')">
+          <span class="nav-icon">🌳</span>
+          <span class="nav-label">Allocation Authority Tree</span>
+        </button>
+        <button class="nav-item" id="nav-bst" data-admin-only onclick="switchTab('bst')">
+          <span class="nav-icon">🌲</span>
+          <span class="nav-label">Resource Catalog BST (O(log n))</span>
+        </button>
+        <button class="nav-item" id="nav-graph" data-admin-only onclick="switchTab('graph')">
+          <span class="nav-icon">🕸️</span>
+          <span class="nav-label">Distribution Network (BFS/DFS)</span>
+        </button>
+        <div class="nav-heading" data-admin-only>PHASE 3 (CLO3)</div>
+        <button class="nav-item" id="nav-searchsort" data-admin-only onclick="switchTab('searchsort')">
+          <span class="nav-icon">🔍</span>
+          <span class="nav-label">Searching & Sorting</span>
+        </button>
+        <button class="nav-item" id="nav-dataworkflow" data-admin-only onclick="switchTab('dataworkflow')">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Data Analysis Workflow</span>
+        </button>
+        <button class="nav-item" id="nav-heaps" data-admin-only onclick="switchTab('heaps')">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label">Priority Heaps (Min/Max)</span>
+        </button>
+        <div class="nav-heading" data-admin-only>PHASE 4 (CLO2)</div>
+        <button class="nav-item" id="nav-optimization" data-admin-only onclick="switchTab('optimization')">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-label">Data Optimization (Greedy Approach)</span>
+        </button>
+
+        <div class="nav-heading" data-admin-only>VERIFICATION & LINKAGE</div>
+        <button class="nav-item" id="nav-workflow" data-admin-only onclick="runEndToEndInterconnectedFlow()">
+          <span class="nav-icon">🔄</span>
+          <span class="nav-label">End-to-End Linked Pipeline</span>
+        </button>
+        <button class="nav-item" id="nav-console" data-admin-only onclick="switchTab('console')">
+          <span class="nav-icon">💻</span>
+          <span class="nav-label">Live Python Terminal</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-indicator">
+          <span class="dot-online"></span>
+          <span>Interconnected System Active</span>
+        </div>
+        <button class="btn-quick-run" id="btn-run-all" onclick="runEndToEndInterconnectedFlow()" data-admin-only>🔄 Run Full Linked Demo</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Stage -->
+    <main class="main-content">
+      
+      <!-- Top Header Bar -->
+      <header class="top-header">
+        <div class="header-titles">
+          <h1 id="page-title">Disaster Resource Allocation System</h1>
+          <p id="page-subtitle">Pure Algorithmic Resource Management & Distribution Engine</p>
+        </div>
+        <div class="header-badges">
+          <span class="clo-badge">CLO1: Linear Resource Structures</span>
+          <span class="clo-badge">CLO2: Tree & Graph Distribution</span>
+          <span class="clo-badge" style="border-color: var(--green-success); color: var(--green-success); background: rgba(16, 185, 129, 0.1);">CLO3: Searching, Sorting & Heaps</span>
+          <span class="clo-badge" style="border-color: #ec4899; color: #ec4899; background: rgba(236, 72, 153, 0.1);">CLO2: Data Optimization (Greedy, DP, Backtrack)</span>
+        </div>
+      </header>
+
+
+      <!-- USER PORTAL TAB -->
+      <section id="tab-user-portal" class="tab-panel">
+        <div class="user-portal-header">
+          <div class="user-portal-header-text">
+            <h2>📋 Resource Portal</h2>
+            <p>View available disaster relief resources and submit resource requests to the queue.</p>
+          </div>
+          <div class="user-portal-badge">
+            <span class="badge cyan">Read + Request Only</span>
+          </div>
+        </div>
+
+        <!-- Available Resources Table -->
+        <div class="glass-card mb-4">
+          <div class="card-header">
+            <div>
+              <h3>📦 Available Resources</h3>
+              <p class="card-desc">Current inventory of available disaster relief resources managed by admin.</p>
+            </div>
+            <span class="badge green">Live Inventory</span>
+          </div>
+          <div class="card-body">
+            <div id="user-resources-table-wrap" class="user-resources-table-wrap">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Request Form -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>📝 Submit Resource Request</h3>
+              <p class="card-desc">Select a resource, enter quantity and delivery details, then submit your request to the queue.</p>
+            </div>
+            <span class="badge amber">Add to Queue</span>
+          </div>
+          <div class="card-body">
+            <div class="user-request-form">
+              <!-- Row 1: Resource + Quantity -->
+              <div class="user-req-row">
+                <div class="user-req-field">
+                  <label>Target Resource:</label>
+                  <select id="user-req-resource" style="width:100%;"></select>
+                </div>
+                <div class="user-req-field user-req-field-sm">
+                  <label>Units (Qty):</label>
+                  <input type="number" id="user-req-qty" value="10" min="1" style="width:100%;">
+                </div>
+              </div>
+              <!-- Row 2: Destination -->
+              <div class="user-req-field" style="margin-bottom:0.75rem;">
+                <label>📍 Delivery Destination:</label>
+                <input type="text" id="user-req-dest" list="user-dest-datalist" placeholder="e.g. Allocation Center Alpha" style="width:100%;">
+                <datalist id="user-dest-datalist"></datalist>
+              </div>
+              <!-- Row 3: Urgency -->
+              <div class="user-req-field" style="margin-bottom:0.75rem;">
+                <label>⚡ Urgency Level:</label>
+                <select id="user-req-urgency" style="width:100%;">
+                  <option value="Critical">Critical</option>
+                  <option value="High" selected>High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <!-- Submit -->
+              <button class="btn btn-amber w-100" onclick="userSubmitRequest()">📬 Submit Request to Queue</button>
+              <!-- Feedback -->
+              <div id="user-req-feedback" class="user-req-feedback" style="display:none;"></div>
+            </div>
+
+            <!-- Submitted Requests Log -->
+            <div style="margin-top:1.5rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.4rem;">
+                <h4 style="color:var(--text-muted); font-size:0.85rem; margin:0; text-transform:uppercase; letter-spacing:.05em;">Your Submitted Requests</h4>
+                <div style="font-size:0.75rem; color:var(--text-dim); display:flex; gap:0.75rem;">
+                  <span><span class="status-dot amber" style="display:inline-block; vertical-align:middle; margin-right:3px;"></span> Pending (In Queue)</span>
+                  <span><span class="status-dot green" style="display:inline-block; vertical-align:middle; margin-right:3px;"></span> Allocated (In Stack)</span>
+                </div>
+              </div>
+              <div id="user-req-log" class="user-req-log">
+                <p style="color:var(--text-dim); font-size:0.83rem; text-align:center; padding:1.25rem;">No requests submitted yet. Use the form above to submit a request.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ADMIN USER DIRECTORY (CREDENTIALS & LOGIN LOGS) -->
+      <section id="tab-users" class="tab-panel" data-admin-only>
+        <!-- Header Banner -->
+        <div class="glass-card mb-4" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(168, 85, 247, 0.12)); border: 1px solid rgba(6, 182, 212, 0.3); margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem;">
+            <div>
+              <h4 style="font-family: var(--font-heading); color: #fff; margin-bottom: 0.2rem; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+                🛡️ Admin Console: User Credentials &amp; Login Directory
+              </h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+                Restricted audit log tracking all user entries captured from the User Access Portal — including Full Name, Contact Number, and Login Password.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="pill-tag" style="border-color: var(--cyan-primary); color: var(--cyan-primary); background: rgba(6, 182, 212, 0.1);">🔒 Admin Only View</span>
+              <span class="pill-tag" style="border-color: var(--green-success); color: var(--green-success); background: rgba(16, 185, 129, 0.1);">⚡ Real-Time Capture</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Summary Cards -->
+        <div class="stats-grid mb-4">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Total Registered Users</span>
+              <span class="stat-badge cyan">Accounts</span>
+            </div>
+            <div class="stat-value" id="admin-users-count">0</div>
+            <div class="stat-meta">Unique accounts registered in portal</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Total Login Events</span>
+              <span class="stat-badge green">Traffic</span>
+            </div>
+            <div class="stat-value" id="admin-logins-count">0</div>
+            <div class="stat-meta">Total successful logins recorded</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Latest Active User</span>
+              <span class="stat-badge purple">Recent</span>
+            </div>
+            <div class="stat-value" id="admin-latest-user" style="font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">None</div>
+            <div class="stat-meta" id="admin-latest-time">No logins yet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Admin Access Control</span>
+              <span class="stat-badge amber">Verified</span>
+            </div>
+            <div class="stat-value" style="font-size: 1.15rem; color: var(--green-success);">PASS-PROTECTED</div>
+            <div class="stat-meta">Authenticated via Administrator Key</div>
+          </div>
+        </div>
+
+        <!-- Users Table Card -->
+        <div class="glass-card">
+          <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+              <h3 style="color: var(--cyan-primary);">📋 User Credentials Database</h3>
+              <p class="card-desc">Audit table displaying all credentials entered by users during login and registration.</p>
+            </div>
+            <div class="actions-row" style="flex-wrap: wrap; gap: 0.5rem;">
+              <input type="text" id="admin-user-search-input" placeholder="🔍 Search name, contact, password..." oninput="filterAdminUsersTable()" style="background: rgba(11, 17, 31, 0.9); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: #fff; padding: 0.35rem 0.65rem; font-size: 0.8rem; width: 220px;">
+              <button class="btn btn-purple" onclick="toggleAllAdminPasswords()" id="btn-toggle-all-pw">👁️ Show All Passwords</button>
+              <button class="btn btn-cyan" onclick="renderAdminUsersDirectory()">🔄 Refresh</button>
+              <button class="btn btn-danger" onclick="clearAllStoredUsers()">🗑️ Clear Records</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="user-resources-table-wrap">
+              <table class="user-resources-table" id="admin-users-table">
+                <thead>
+                  <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Full Name</th>
+                    <th>Contact Number</th>
+                    <th>Password</th>
+                    <th>Registration Date</th>
+                    <th>Last Login</th>
+                    <th>Logins</th>
+                    <th style="text-align: center;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: EXECUTIVE OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Active Resource Batches</span>
+              <span class="stat-badge cyan">Linked List</span>
+            </div>
+            <div class="stat-value" id="stat-resources-count">0</div>
+            <div class="stat-meta">Managed via dynamic Singly Linked List nodes</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Pending Resource Requests</span>
+              <span class="stat-badge amber">FIFO Queue</span>
+            </div>
+            <div class="stat-value" id="stat-queue-count">0</div>
+            <div class="stat-meta">Inbound requests awaiting allocation dispatch</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Logged Allocations</span>
+              <span class="stat-badge purple">LIFO Stack</span>
+            </div>
+            <div class="stat-value" id="stat-stack-count">2</div>
+            <div class="stat-meta">Allocation audit trail with instant 1-click Undo</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Cataloged Resources</span>
+              <span class="stat-badge green">BST O(log n)</span>
+            </div>
+            <div class="stat-value" id="stat-catalog-count">7</div>
+            <div class="stat-meta">Binary Search Tree indexed by Resource ID</div>
+          </div>
+        </div>
+
+        <!-- Architectural Overview Diagram -->
+        <div class="glass-card mt-6">
+          <div class="card-header">
+            <h3>Disaster Resource Allocation Architecture & Syllabus Mapping</h3>
+            <span class="pill-tag">Pure Resource System Blueprint</span>
+          </div>
+          <div class="card-body">
+            <div class="architecture-grid">
+              <div class="arch-box phase1-box">
+                <h4>Phase 1: Core Data Handling (Linear Structures)</h4>
+                <ul>
+                  <li><strong>Dataset Input:</strong> Resource stock records (Resource ID, Name, Category, Stock Quantities, Urgency).</li>
+                  <li><strong>Linked List:</strong> Dynamic Resource Inventory Manifest supporting <code>insert</code>, <code>delete</code>, <code>search</code>, and <code>display</code>.</li>
+                  <li><strong>Queue (FIFO):</strong> Inbound Resource Requests waiting to be allocated and dispatched.</li>
+                  <li><strong>Stack (LIFO):</strong> Resource Allocation Audit Log with 1-click Undo / Rollback.</li>
+                  <li><strong>Expression Evaluator:</strong> Stack-based Infix-to-Postfix Shunting-Yard evaluator for dynamic resource demand quotas.</li>
+                  <li><strong>Efficiency Benchmark:</strong> Iterative $O(1)$ space vs Recursive $O(n)$ call stack summation of available resource stock.</li>
+                </ul>
+              </div>
+              <div class="arch-box phase2-box">
+                <h4>Phase 2: Structured Data Representation (CLO2)</h4>
+                <ul>
+                  <li><strong>Binary Command Tree:</strong> Resource Allocation Authority Hierarchy (Global Director $\rightarrow$ Regional Hubs $\rightarrow$ Field Depots).</li>
+                  <li><strong>Tree Traversals:</strong> Preorder (top-down quotas), Inorder (cross-sector audit), Postorder (bottom-up clearance).</li>
+                  <li><strong>Binary Search Tree (BST):</strong> High-speed $O(\log n)$ Resource Catalog search & sorted in-order listing by Resource ID.</li>
+                  <li><strong>Graph (Adjacency List):</strong> Supply logistics network connecting Central Warehouse to Regional Depots and Field Allocation Centers.</li>
+                  <li><strong>BFS & DFS Traversals:</strong> BFS for level-by-level closest resource dispatch, DFS for deep pipeline route verification.</li>
+                </ul>
+              </div>
+              <div class="arch-box phase3-box" style="border-left: 3px solid var(--green-success);">
+                <h4>Phase 3: Data Processing using Searching & Sorting (CLO3)</h4>
+                <ul>
+                  <li><strong>Searching Algorithms:</strong> Linear Search $O(n)$ across unsorted records vs Divide-and-Conquer Binary Search $O(\log n)$ on sorted keys with step-by-step pointers.</li>
+                  <li><strong>Sorting Techniques:</strong> Merge Sort (guaranteed stable $O(n \log n)$), Quick Sort (in-place partitioning), Insertion Sort (incremental $O(n^2)$) applied to disaster commodity stocks and emergency urgency ratings.</li>
+                  <li><strong>Data Analysis Workflow:</strong> 5-Stage crisis logistics pipeline: Ingestion $\rightarrow$ Deficit Threshold Filter $\rightarrow$ Multi-Key Sorting $\rightarrow$ Binary Search Lookup $\rightarrow$ Logistics Directive Report.</li>
+                  <li><strong>Priority Heaps:</strong> Resource Stock Min-Heap for replenishing critically low supplies ($O(1)$ peek) & Emergency Dispatch Max-Heap for prioritizing life-threatening triage requests.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PHASE 1 - LINKED LIST -->
+      <section id="tab-linkedlist" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Resource Inventory Manifest — Singly Linked List Data Storage</h3>
+              <p class="card-desc">Visualizes dynamic node pointers (Head, Next, Tail) storing emergency resource commodities.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-primary" onclick="showAddNodeModal()">+ Add New Resource Batch</button>
+              <button class="btn btn-secondary" onclick="clearManifestList()">🗑️ Clear All Inventory</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Search & Delete Control Bar -->
+            <div class="control-bar">
+              <div class="input-group">
+                <input type="text" id="ll-search-id" placeholder="Enter Resource ID (e.g. RES-103)">
+                <button class="btn btn-cyan" onclick="searchLinkedListNode()">🔍 Search in List</button>
+              </div>
+              <div class="input-group">
+                <input type="text" id="ll-delete-id" placeholder="Enter Resource ID to Delete">
+                <button class="btn btn-danger" onclick="deleteLinkedListNode()">🗑️ Delete Resource</button>
+              </div>
+            <!-- Live Inventory Stock Stats Bar -->
+            <div class="ll-inventory-stats-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.6rem 1rem; margin-top:1rem; margin-bottom:1rem; font-size:0.82rem;">
+              <div>
+                <span>Active Batches: <strong id="ll-batch-count" style="color:var(--cyan-primary);">7</strong></span>
+                <span style="margin: 0 0.6rem; color:var(--border-color);">|</span>
+                <span>Live Available Stock: <strong id="ll-total-available-stock" style="color:var(--green-success);">2,280 Units</strong></span>
+                <span style="margin: 0 0.6rem; color:var(--border-color);">|</span>
+                <span>Allocated Stock: <strong id="ll-total-allocated-stock" style="color:var(--amber-warning);">970 Units</strong></span>
+              </div>
+              <button class="btn-link" style="color:var(--purple-accent); font-size:0.78rem; background:none; border:none; cursor:pointer;" onclick="switchTab('efficiency')">
+                ⏱️ Run O(n) Iterative vs. Recursive Stock Sum ➔
+              </button>
+            </div>
+
+            <!-- Visual Node Chain Canvas -->
+            <div class="linked-list-canvas" id="linked-list-container">
+              <!-- Dynamically populated nodes -->
+            </div>
+
+            <!-- Operations Output Log -->
+            <div class="terminal-box mt-4" id="ll-terminal">
+              <span class="prompt">$</span> Singly Linked List initialized with active resource batches. Operations: Insert O(1)/O(n), Search O(n), Delete O(n).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PHASE 1 - QUEUE & STACK -->
+      <section id="tab-queuestack" class="tab-panel">
+        <!-- Interconnected Pipeline Banner -->
+        <div class="glass-card mb-4" style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(168, 85, 247, 0.12)); border: 1px solid rgba(6, 182, 212, 0.3); margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.25rem 0.5rem;">
+            <div>
+              <h4 style="font-family: var(--font-heading); color: #fff; margin-bottom: 0.2rem; font-size: 1.05rem;">
+                🔗 Interconnected Phase 1 & 2 Allocation Pipeline
+              </h4>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
+                <strong>Linked List</strong> (Live Stock) ──► <strong>FIFO Queue</strong> (Requests) ──► <strong>Dequeue</strong> (Subtracts Stock &amp; Routes Graph) ──► <strong>LIFO Stack</strong> (Audit Trail) ──► <strong>Undo</strong> (Restores Stock).
+              </p>
+            </div>
+            <button class="btn btn-primary" onclick="runEndToEndInterconnectedFlow()">▶️ Simulate Live Allocation Cycle</button>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          
+          <!-- Queue Column -->
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Inbound Resource Request Queue (FIFO)</h3>
+                <p class="card-desc">Requests linked to live inventory batches awaiting allocation and dispatch.</p>
+              </div>
+              <span class="badge amber">FIFO</span>
+            </div>
+            <div class="card-body">
+              
+              <!-- Structured Request Creator with Manual Destination & Authority -->
+              <div class="structured-request-box" style="background: rgba(0,0,0,0.28); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.6rem;">
+                  <div style="font-size: 0.78rem; font-weight: 600; text-transform: uppercase; color: var(--amber-warning);">
+                    📦 Request Resource from Linked List Inventory
+                  </div>
+                  <span style="font-size: 0.7rem; color: var(--text-dim); background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px;">
+                    ✍️ Manual Destination &amp; Authority
+                  </span>
+                </div>
+
+                <!-- Row 1: Target Resource & Quantity -->
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem; margin-bottom: 0.5rem;">
+                  <div>
+                    <label style="font-size:0.72rem; color:var(--text-muted); display:block; margin-bottom:2px;">Target Resource (Linked List):</label>
+                    <select id="queue-resource-select" style="width:100%;"></select>
+                  </div>
+                  <div>
+                    <label style="font-size:0.72rem; color:var(--text-muted); display:block; margin-bottom:2px;">Units (Qty):</label>
+                    <input type="number" id="queue-qty-input" value="40" min="1" style="width:100%;">
+                  </div>
+                </div>
+
+                <!-- Row 2: Delivery Destination (Manual Entry or Graph Selection) -->
+                <div style="margin-bottom: 0.5rem;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                    <label style="font-size:0.72rem; color:var(--text-muted);">
+                      📍 Delivery Destination (Select or Type Custom):
+                    </label>
+                    <button type="button" class="btn-link" style="font-size:0.68rem; color:var(--cyan-primary); background:none; border:none; cursor:pointer; text-decoration:underline;" onclick="showAddGraphNodeModal()">
+                      + Add Depot to Graph
+                    </button>
+                  </div>
+                  <input type="text" id="queue-dest-input" list="dest-datalist" value="Allocation Center Alpha" placeholder="e.g. Allocation Center Alpha, or type custom..." style="width:100%;" oninput="onDestinationChanged(this.value)">
+                  <datalist id="dest-datalist">
+                    <!-- Populated dynamically via JS from Graph Nodes -->
+                  </datalist>
+                </div>
+
+                <!-- Row 3: Allocation Authority & Urgency -->
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem; margin-bottom: 0.65rem;">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                      <label style="font-size:0.72rem; color:var(--text-muted);">
+                        🎖️ Allocation Authority (Approving Officer):
+                      </label>
+                      <button type="button" class="btn-link" style="font-size:0.68rem; color:var(--purple-accent); background:none; border:none; cursor:pointer; text-decoration:underline;" onclick="showAddCommandNodeModal()">
+                        + Add to Tree
+                      </button>
+                    </div>
+                    <input type="text" id="queue-authority-input" list="authority-datalist" value="Maj. Arun [Coastline Distribution Lead] (Northern Sector)" placeholder="e.g. Maj. Arun, or type custom officer..." style="width:100%;">
+                    <datalist id="authority-datalist">
+                      <!-- Populated dynamically via JS from Command Tree -->
+                    </datalist>
+                  </div>
+                  <div>
+                    <label style="font-size:0.72rem; color:var(--text-muted); display:block; margin-bottom:2px;">Urgency:</label>
+                    <select id="queue-urgency-select" style="width:100%;">
+                      <option value="Critical">Critical</option>
+                      <option value="High" selected>High</option>
+                      <option value="Medium">Medium</option>
+                      <option value="Low">Low</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button class="btn btn-amber w-100" onclick="enqueueStructuredRequest()">+ Enqueue Linked Resource Request</button>
+              </div>
+
+              <div class="action-btn-row" style="display:flex; gap:0.5rem;">
+                <button class="btn btn-primary" style="flex:2;" onclick="dequeueRequest()">⚡ Dequeue & Allocate Resource (Front)</button>
+                <button class="btn btn-secondary" style="flex:1;" onclick="clearQueue()">🗑️ Clear</button>
+              </div>
+
+              <!-- Visual Queue Pipeline -->
+              <div class="queue-visualizer mt-4" id="queue-visualizer">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Stack Column -->
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Resource Allocation Audit Log (LIFO Stack)</h3>
+                <p class="card-desc">Last-In-First-Out history. Popping immediately reverses deduction & restores stock.</p>
+              </div>
+              <span class="badge purple">LIFO</span>
+            </div>
+            <div class="card-body">
+              <div class="input-row">
+                <input type="text" id="stack-input" placeholder="e.g. Allocated 100 crates of RES-101 to Community Base Beta">
+                <button class="btn btn-purple" onclick="pushAction()">+ Push</button>
+              </div>
+              <div class="action-btn-row mt-2" style="display:flex; gap:0.5rem;">
+                <button class="btn btn-danger" style="flex:2;" onclick="popActionUndo()">↩️ Undo Allocation (Pop -> Restore Stock)</button>
+                <button class="btn btn-secondary" style="flex:1;" onclick="clearStack()">🗑️ Clear</button>
+              </div>
+
+              <!-- Visual Stack Pile -->
+              <div class="stack-visualizer mt-4" id="stack-visualizer">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 4: PHASE 1 - EXPRESSION EVALUATOR -->
+      <section id="tab-expression" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Stack-Based Infix to Postfix Resource Demand &amp; Priority Evaluator</h3>
+              <p class="card-desc">Applies stack Shunting-Yard algorithm to evaluate demand pressure ratios and urgency-based allocation priority scores.</p>
+            </div>
+            <span class="badge cyan">CLO1 Stack Application</span>
+          </div>
+          <div class="card-body">
+            <div class="calc-grid">
+              <div class="calc-inputs">
+                <label for="expr-input">Select Evaluation Formula (Infix Notation):</label>
+                <div class="formula-preset-row">
+                  <button class="preset-pill active" id="pill-f1" onclick="setFormula('( R / A ) * 100')">
+                    📊 Formula 1: Demand Ratio [ ( R / A ) * 100 ]
+                  </button>
+                  <button class="preset-pill" id="pill-f2" onclick="setFormula('( U * 20 ) + ( ( R / A ) * 50 )')">
+                    🎯 Formula 2: Urgency Priority Score [ ( U * 20 ) + ( ( R / A ) * 50 ) ]
+                  </button>
+                  <button class="preset-pill" id="pill-f3" onclick="setFormula('R / A')">
+                    ⚡ Formula 1 (Direct Ratio): R / A
+                  </button>
+                </div>
+                <input type="text" id="expr-input" value="( R / A ) * 100" class="mt-2">
+
+                <!-- Linked List Auto-Fill Selector -->
+                <div class="mt-3" style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem;">
+                  <label for="expr-resource-select" style="font-size:0.75rem; color:var(--cyan-primary); display:block; margin-bottom:4px;">
+                    🔗 Auto-Fill Available Stock (A) from Linked List Batch:
+                  </label>
+                  <select id="expr-resource-select" style="width:100%;" onchange="onExprResourceSelected(this.value)">
+                    <!-- Populated dynamically via JS -->
+                  </select>
+                </div>
+
+                <!-- Variable Inputs: R, A, U -->
+                <div class="var-inputs-row mt-3" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                  <div>
+                    <label for="var-r" style="font-size:0.72rem; color:var(--text-muted);">Requested Qty (R):</label>
+                    <input type="number" id="var-r" value="120" min="1" oninput="evaluateFormula()">
+                  </div>
+                  <div>
+                    <label for="var-a" style="font-size:0.72rem; color:var(--text-muted);">Available Stock (A):</label>
+                    <input type="number" id="var-a" value="255" min="1" oninput="evaluateFormula()">
+                  </div>
+                  <div>
+                    <label for="var-u" style="font-size:0.72rem; color:var(--text-muted);">Urgency (U: 1-5):</label>
+                    <input type="number" id="var-u" value="4" min="1" max="5" oninput="evaluateFormula()">
+                  </div>
+                </div>
+
+                <button class="btn btn-cyan w-100 mt-4" onclick="evaluateFormula()">⚡ Convert to Postfix &amp; Evaluate with Stack</button>
+                <button class="btn btn-primary w-100 mt-2" onclick="enqueueCalculatedDemand()">📥 Enqueue Request into FIFO Queue with Evaluated Parameters</button>
+              </div>
+
+              <div class="calc-results">
+                <h4>Conversion &amp; Evaluation Results</h4>
+                <div class="result-box">
+                  <div class="res-item">
+                    <span class="res-label">Infix Notation:</span>
+                    <span class="res-value mono" id="res-infix">( R / A ) * 100</span>
+                  </div>
+                  <div class="res-item">
+                    <span class="res-label">Postfix (Reverse Polish):</span>
+                    <span class="res-value mono highlight" id="res-postfix">R A / 100 *</span>
+                  </div>
+                  <div class="res-item">
+                    <span class="res-label">Substitution:</span>
+                    <span class="res-value mono" id="res-sub">120 255 / 100 *</span>
+                  </div>
+                  <div class="res-item total-item">
+                    <span class="res-label" id="res-label-title">Evaluated Metric Output:</span>
+                    <span class="res-value total-val" id="res-total">47.1% Demand Ratio</span>
+                  </div>
+                </div>
+
+                <!-- Visual Stack Trace -->
+                <div class="mt-3">
+                  <h5 class="subhead">Evaluation Stack Step-by-Step:</h5>
+                  <div class="stack-steps-box" id="stack-steps-box">
+                    <!-- Steps injected via JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PHASE 1 - EFFICIENCY BENCHMARK -->
+      <section id="tab-efficiency" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Basic Efficiency Concepts: Iterative vs. Recursive Stock Summation</h3>
+              <p class="card-desc">Compares execution time, step count, and memory stack overhead for summing total available resource units in Linked List.</p>
+            </div>
+            <span class="badge purple">CLO1 Efficiency Analysis</span>
+          </div>
+          <div class="card-body">
+            <!-- Live Linked List Inventory Connection Card -->
+            <div class="glass-card mb-4" style="background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.28); padding: 0.85rem 1.25rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                <div>
+                  <span style="font-size:0.75rem; text-transform:uppercase; font-weight:600; color:var(--cyan-primary);">
+                    🔗 Live Linked List Connection
+                  </span>
+                  <h4 style="margin:2px 0 0; color:#fff; font-size:1.05rem;">
+                    Total Available Stock: <span id="efficiency-live-sum" style="color:var(--green-success); font-family:var(--font-mono); font-weight:700;">Loading...</span>
+                  </h4>
+                  <p style="margin:2px 0 0; font-size:0.78rem; color:var(--text-muted);">
+                    Calculated by traversing all <strong id="efficiency-live-count">0</strong> active resource batch nodes in the Singly Linked List.
+                  </p>
+                </div>
+                <button class="btn btn-cyan btn-sm" onclick="runBenchmark('live')">↻ Recalculate from Linked List</button>
+              </div>
+            </div>
+
+            <div class="benchmark-controls">
+              <label>Select Inventory Dataset Source for Stock Summation Algorithm:</label>
+              <div class="preset-pill-row">
+                <button class="preset-pill active" id="pill-live-linkedlist" onclick="runBenchmark('live')">📦 Live Linked List Inventory (Active Stock)</button>
+                <button class="preset-pill" onclick="runBenchmark(50)">50 Simulated Batches</button>
+                <button class="preset-pill" onclick="runBenchmark(100)">100 Simulated Batches</button>
+                <button class="preset-pill" onclick="runBenchmark(500)">500 Simulated Batches</button>
+              </div>
+            </div>
+
+            <div class="benchmark-comparison-grid mt-4">
+              <!-- Iterative Box -->
+              <div class="metric-card iterative-card">
+                <div class="metric-title">
+                  <h4>Iterative Traversal (While Loop)</h4>
+                  <span class="pill-badge green">O(1) Auxiliary Space</span>
+                </div>
+                <div class="metric-body">
+                  <div class="metric-row">
+                    <span>Algorithm:</span>
+                    <code>while current: sum += stock; current = next</code>
+                  </div>
+                  <div class="metric-row">
+                    <span>Time Complexity:</span>
+                    <strong>O(n)</strong>
+                  </div>
+                  <div class="metric-row">
+                    <span>Space Complexity:</span>
+                    <strong class="text-green">O(1) Constant (Optimal)</strong>
+                  </div>
+                  <div class="metric-row">
+                    <span>Call Stack Overhead:</span>
+                    <span>0 stack frames (No risk of RecursionError)</span>
+                  </div>
+                  <div class="metric-row">
+                    <span>Calculated Stock:</span>
+                    <span class="metric-sum" id="iter-sum">3,450 Units</span>
+                  </div>
+                  <div class="metric-row">
+                    <span>Execution Steps:</span>
+                    <span id="iter-steps">10 iterations</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recursive Box -->
+              <div class="metric-card recursive-card">
+                <div class="metric-title">
+                  <h4>Recursive Traversal (Function Call Stack)</h4>
+                  <span class="pill-badge amber">O(n) Call Stack Space</span>
+                </div>
+                <div class="metric-body">
+                  <div class="metric-row">
+                    <span>Algorithm:</span>
+                    <code>return node.stock + sum(node.next)</code>
+                  </div>
+                  <div class="metric-row">
+                    <span>Time Complexity:</span>
+                    <strong>O(n)</strong>
+                  </div>
+                  <div class="metric-row">
+                    <span>Space Complexity:</span>
+                    <strong class="text-amber">O(n) Linear (Call Stack Frames)</strong>
+                  </div>
+                  <div class="metric-row">
+                    <span>Call Stack Overhead:</span>
+                    <span id="rec-depth">10 recursive frames active simultaneously</span>
+                  </div>
+                  <div class="metric-row">
+                    <span>Calculated Stock:</span>
+                    <span class="metric-sum" id="rec-sum">3,450 Units</span>
+                  </div>
+                  <div class="metric-row">
+                    <span>Recursion Depth:</span>
+                    <span id="rec-steps">Depth = 10</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="efficiency-verdict mt-4">
+              <strong>💡 Takeaway:</strong> While both approaches aggregate $n$ resource batches in $O(n)$ time, the <strong>iterative solution</strong> is superior in high-volume enterprise inventory systems because it uses $O(1)$ memory without stack frame overhead, eliminating stack overflow risks on large inventory manifests.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PHASE 2 - COMMAND TREE & TRAVERSALS -->
+      <section id="tab-commandtree" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Resource Allocation Authority Hierarchy — Hierarchical Binary Tree</h3>
+              <p class="card-desc">Simulates authority distribution chains with Preorder (top-down quotas), Inorder (cross-sector audit), and Postorder (bottom-up clearance) traversals.</p>
+            </div>
+            <div class="traversal-btn-group">
+              <button class="btn btn-primary" onclick="showAddCommandNodeModal()">+ Insert Node</button>
+              <button class="btn btn-danger" onclick="showDeleteCommandNodeModal()">✕ Delete Node</button>
+              <button class="btn btn-secondary" onclick="resetCommandTreeToDefault()">↺ Reset Tree</button>
+              <button class="btn btn-cyan" onclick="animateTreeTraversal('preorder')">▶ Preorder</button>
+              <button class="btn btn-purple" onclick="animateTreeTraversal('inorder')">▶ Inorder</button>
+              <button class="btn btn-amber" onclick="animateTreeTraversal('postorder')">▶ Postorder</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Visual Tree Render Canvas -->
+            <div class="tree-canvas-wrapper">
+              <div class="tree-container" id="command-tree-canvas">
+                <!-- SVG / HTML Tree Elements Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Traversal Output Log -->
+            <div class="traversal-output mt-4">
+              <h4 id="traversal-type-label">Traversal Sequence Output:</h4>
+              <div class="traversal-step-chips" id="traversal-steps-container">
+                <span class="empty-state">Click any traversal button above to watch the animated sequence!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: PHASE 2 - RESOURCE CATALOG BST -->
+      <section id="tab-bst" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Resource Inventory Catalog — Binary Search Tree (BST)</h3>
+              <p class="card-desc">Provides $O(\log n)$ average search performance for finding emergency commodities, warehouse storage bays, and stock levels.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-primary" onclick="showAddBstResourceModal()">+ Insert New Resource</button>
+              <button class="btn btn-secondary" onclick="resetBSTToDefault()">↺ Re-sync from Inventory</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('bst-search-feedback').style.display='none'; document.querySelectorAll('.bst-node-dom').forEach(e=>e.classList.remove('search-visiting','search-found'));">✕ Clear Search</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- BST Search Bar -->
+            <div class="bst-search-bar">
+              <div class="input-group">
+                <input type="number" id="bst-search-key" placeholder="Enter Resource ID (e.g. 101 or 102)">
+                <button class="btn btn-green" onclick="searchBSTNode()">⚡ Search in BST (O(log n))</button>
+              </div>
+              <div class="bst-stat-badge">
+                <span>BST In-Order Display: Naturally sorted in ascending order of Resource ID!</span>
+              </div>
+            </div>
+
+            <!-- Search Traversal Step Indicator -->
+            <div class="bst-search-feedback" id="bst-search-feedback" style="display:none;">
+              <!-- Dynamically populated -->
+            </div>
+
+            <!-- BST Visual Tree Rendering -->
+            <div class="bst-tree-wrapper">
+              <div class="bst-tree-display" id="bst-tree-container">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Inorder Sorted Table View -->
+            <div class="mt-4">
+              <h4>Sorted Resource Catalog (Generated via In-Order BST Traversal):</h4>
+              <div class="table-responsive mt-2">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Resource ID</th>
+                      <th>Commodity Name</th>
+                      <th>Category</th>
+                      <th>Warehouse Bay</th>
+                      <th>Total Stock</th>
+                      <th>Available Stock</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bst-table-body">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: PHASE 2 - GRAPH & BFS/DFS -->
+      <section id="tab-graph" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Resource Distribution Logistics Network — Graph (Adjacency List)</h3>
+              <p class="card-desc">Models central warehouses, regional distribution depots, and field allocation centers. Run BFS for tier-by-tier closest dispatch and DFS for deep pipeline check.</p>
+            </div>
+            <div class="traversal-btn-group">
+              <button class="btn btn-primary" onclick="showAddGraphNodeModal()">+ Add Depot / Node</button>
+              <button class="btn btn-purple" onclick="showAddGraphEdgeModal()">+ Connect Route (Edge)</button>
+              <button class="btn btn-danger" onclick="showDeleteGraphNodeModal()">✕ Delete Node</button>
+              <button class="btn btn-danger" onclick="showDeleteGraphEdgeModal()">✕ Delete Route</button>
+              <button class="btn btn-cyan" onclick="runGraphBFS()">🌊 BFS Dispatch</button>
+              <button class="btn btn-amber" onclick="runGraphDFS()">🧭 DFS Check</button>
+              <button class="btn btn-secondary" onclick="resetGraphAnimation()">↻ Reset View</button>
+              <button class="btn btn-secondary" onclick="resetGraphToDefault()">↺ Default Graph</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Network Canvas Area -->
+            <div class="network-container">
+              <canvas id="graph-canvas" width="800" height="420"></canvas>
+            </div>
+
+            <!-- Adjacency List & Traversal Steps -->
+            <div class="two-col-grid mt-4">
+              <div class="code-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                  <h4 style="margin:0;">Adjacency List (Live):</h4>
+                  <span style="font-size:0.7rem; color:var(--text-muted);">Updates on every insert/delete</span>
+                </div>
+                <pre style="max-height:220px; overflow-y:auto;"><code id="adj-list-display">Loading...</code></pre>
+              </div>
+
+              <div class="traversal-details-box">
+                <h4 id="graph-traversal-title">Resource Distribution Log:</h4>
+                <div class="traversal-step-list" id="graph-steps-list">
+                  <p class="empty-state">Select BFS or DFS above to simulate resource distribution traversal.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PHASE 3 - SEARCHING & SORTING -->
+      <section id="tab-searchsort" class="tab-panel">
+        <div class="glass-card mb-4" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 182, 212, 0.12)); border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem;">
+            <div>
+              <h4 style="font-family: var(--font-heading); color: #fff; margin-bottom: 0.2rem; font-size: 1.05rem;">
+                🔍 Phase 3 (CLO3): Data Processing using Searching and Sorting
+              </h4>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
+                Linear Search $O(n)$ across unsorted records vs Divide-and-Conquer Binary Search $O(\log n)$ on sorted keys, combined with Merge Sort, Quick Sort, and Insertion Sort on live disaster inventory.
+              </p>
+            </div>
+            <span class="pill-tag" style="background: rgba(16, 185, 129, 0.2); color: var(--green-success); border: 1px solid var(--green-success);">CLO3 Certified</span>
+          </div>
+        </div>
+
+        <!-- 1. SEARCHING ALGORITHMS VISUALIZER -->
+        <div class="glass-card mb-4" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <h3>Topic 1: Searching Algorithms (Linear Search vs. Binary Search)</h3>
+              <p class="card-desc">Interactive comparison of sequential scanning vs divide-and-conquer logarithmic lookup.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-purple" onclick="runSearchComparisonBenchmark()">⚖️ Compare Linear vs Binary</button>
+              <button class="btn btn-secondary" onclick="resetSearchVisuals()">↻ Reset Search</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Search Key Selector & Input Bar -->
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 220px;">
+                <label for="search-key-select" style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">Search Key:</label>
+                <select id="search-key-select" onchange="onSearchKeyChange()" style="background: rgba(11,17,31,0.85); border: 1px solid var(--border-color); color: var(--cyan-primary); padding: 0.45rem 0.65rem; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; width: 100%;">
+                  <option value="id_num">Resource ID (Numeric / Code, e.g. RES-103)</option>
+                  <option value="name">Commodity Name (A-Z, e.g. Oxygen, Water)</option>
+                  <option value="available_units">Available Stock Units (e.g. 55, 255, 420)</option>
+                </select>
+              </div>
+
+              <div class="input-group" style="flex: 2; min-width: 260px;">
+                <input type="text" id="search-target-input" placeholder="Enter Target (e.g. RES-103, 107, Water, Oxygen)..." value="RES-103">
+              </div>
+
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <button class="btn btn-green" id="btn-binary-auto" onclick="performBinarySearchVisual()" title="Automated Divide-and-Conquer Search">⚡ Auto Binary Search</button>
+                <button class="btn btn-purple" id="btn-binary-step" onclick="stepBinarySearchVisual()" title="Step-by-Step Manual Trace">⏭️ Next Step</button>
+                <button class="btn btn-cyan" id="btn-linear-search" onclick="performLinearSearchVisual()" title="Sequential Scan across all elements">🔍 Linear Search</button>
+                <button class="btn btn-secondary" onclick="resetSearchVisuals()" title="Reset visualizer state">↺ Reset</button>
+              </div>
+            </div>
+
+            <!-- Quick Presets Row -->
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.85rem;">
+              <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">⚡ Quick Presets:</span>
+              <button type="button" class="search-preset-chip" onclick="applySearchPreset('RES-101', 'id_num')">RES-101 Food kits (First Item)</button>
+              <button type="button" class="search-preset-chip" onclick="applySearchPreset('RES-103', 'id_num')">RES-103 Drinking Water (Mid)</button>
+              <button type="button" class="search-preset-chip" onclick="applySearchPreset('RES-105', 'id_num')">RES-105 Clothes (Last Item)</button>
+              <button type="button" class="search-preset-chip" onclick="applySearchPreset('Medical', 'name')">Name: Medical (A-Z)</button>
+              <button type="button" class="search-preset-chip" onclick="applySearchPreset('2200', 'available_units')">Stock: 2200 Units</button>
+              <button type="button" class="search-preset-chip" style="border-color: rgba(239, 68, 68, 0.4); color: var(--red-critical);" onclick="applySearchPreset('RES-999', 'id_num')">RES-999 (Worst Case - Not Found)</button>
+            </div>
+
+            <!-- Precondition Status Banner -->
+            <div id="search-precondition-banner" class="precondition-banner">
+              <span style="font-size: 1rem;">ℹ️</span>
+              <span id="search-precondition-text">
+                <strong>Binary Search Precondition:</strong> Requires the dataset to be ordered on the search key. Currently sorted ascending by <strong>Resource ID</strong>.
+              </span>
+            </div>
+
+            <!-- Search Live Pointers & Status Ribbon -->
+            <div id="search-status-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.65rem 1rem; margin-bottom: 1rem; font-size: 0.85rem;">
+              <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <span>Algorithm: <strong id="search-active-algo" style="color: var(--cyan-primary);">Ready</strong></span>
+                <span style="color: var(--border-color);">|</span>
+                <span>Comparisons: <strong id="search-comps-count" style="color: var(--amber-warning);">0</strong></span>
+                <span style="color: var(--border-color);">|</span>
+                <span>Target: <strong id="search-active-target" style="color: #fff;">None</strong></span>
+              </div>
+              <div id="search-pointers-badge" style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem;">
+                Pointers: Idle
+              </div>
+            </div>
+
+            <!-- Visual Search Cards Container -->
+            <div id="search-cards-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+              <!-- Populated dynamically by app.js -->
+            </div>
+
+            <!-- Step-by-Step Mathematical Trace Table -->
+            <div id="search-trace-table-container" class="search-trace-table-container" style="display: none; margin-bottom: 1rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h4 style="font-size: 0.88rem; color: var(--cyan-primary); margin: 0;">📐 Divide-and-Conquer Step-by-Step Trace Log:</h4>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">Recurrence: T(n) = T(n/2) + O(1) → O(log n)</span>
+              </div>
+              <table class="search-trace-table">
+                <thead>
+                  <tr>
+                    <th>Pass</th>
+                    <th>Search Space [Low..High]</th>
+                    <th>Mid Formula</th>
+                    <th>Mid Value</th>
+                    <th>Relational Check</th>
+                    <th>Action Taken</th>
+                  </tr>
+                </thead>
+                <tbody id="search-trace-table-body">
+                  <!-- Appended per comparison step -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Benchmark Table (hidden until clicked) -->
+            <div id="search-benchmark-results" style="display: none; margin-bottom: 1rem;"></div>
+
+            <!-- Search Step-by-Step Terminal Trace -->
+            <div class="terminal-box" id="search-terminal-box" style="max-height: 140px; overflow-y: auto;">
+              <span class="prompt">$</span> Ready to execute searching algorithms. Enter a target ID or keyword above.
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. SORTING TECHNIQUES VISUALIZER -->
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Topic 2: Sorting Techniques (Merge Sort, Quick Sort, Insertion Sort)</h3>
+              <p class="card-desc">Apply divide-and-conquer and incremental sorting algorithms to disaster commodity batches.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-secondary" onclick="resetSortingVisuals()">↺ Reset Unsorted</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Sort Selector Controls -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; background: rgba(0,0,0,0.3); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <label style="font-weight: 600; font-size: 0.85rem; color: var(--text-muted);">Sort Metric:</label>
+                <select id="sort-metric-select" style="background: rgba(11, 17, 31, 0.9); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: #fff; padding: 0.4rem 0.75rem; font-size: 0.82rem;">
+                  <option value="available_asc" selected>Available Stock (Ascending - Shortage Detection)</option>
+                  <option value="urgency_desc">Urgency Rating (Descending - Life-Threatening First)</option>
+                  <option value="id_asc">Numeric Resource ID (Ascending - Canonical Sort)</option>
+                </select>
+              </div>
+
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="btn btn-cyan" onclick="performMergeSortVisual()">🌀 Merge Sort O(n log n)</button>
+                <button class="btn btn-purple" onclick="performQuickSortVisual()">⚡ Quick Sort O(n log n)</button>
+                <button class="btn btn-amber" onclick="performInsertionSortVisual()">🃏 Insertion Sort O(n²)</button>
+              </div>
+            </div>
+
+            <!-- Sorting Metrics Bar -->
+            <div id="sort-metrics-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; background: rgba(6, 182, 212, 0.08); border: 1px solid rgba(6, 182, 212, 0.25); border-radius: var(--radius-sm); padding: 0.6rem 1rem; margin-bottom: 1.25rem; font-size: 0.83rem;">
+              <div>
+                <span>Last Algorithm: <strong id="sort-last-algo" style="color: var(--cyan-primary);">None</strong></span>
+                <span style="margin: 0 0.6rem; color: var(--border-color);">|</span>
+                <span>Comparisons: <strong id="sort-comps-val" style="color: var(--amber-warning);">0</strong></span>
+                <span style="margin: 0 0.6rem; color: var(--border-color);">|</span>
+                <span>Operations: <strong id="sort-ops-val" style="color: var(--purple-accent);">0</strong></span>
+              </div>
+              <div id="sort-complexity-badge" style="color: var(--green-success); font-family: var(--font-mono); font-size: 0.8rem;">
+                Stability: Stable
+              </div>
+            </div>
+
+            <!-- Live Sorted Inventory Cards -->
+            <div id="sort-cards-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem;">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PHASE 3 - DATA ANALYSIS WORKFLOW -->
+      <section id="tab-dataworkflow" class="tab-panel">
+        <div class="glass-card mb-4" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <h3>Topic 3: Disaster Data Analysis Workflow Pipeline</h3>
+              <p class="card-desc">End-to-end analytical workflow combining ingestion, shortage scanning, multi-key sorting, and binary search.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-primary" onclick="runDataAnalysisWorkflowUI()">🚀 Execute Analysis Pipeline</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- Pipeline Setup Bar -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.5rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Reserve Safety Threshold:</label>
+                <input type="number" id="workflow-threshold-input" value="300" min="50" max="1000" step="50" style="width: 110px; background: rgba(11, 17, 31, 0.9); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: #fff; padding: 0.4rem 0.6rem; font-size: 0.85rem;">
+                <span style="font-size: 0.8rem; color: var(--text-dim);">(Units below this trigger Deficit Alert)</span>
+              </div>
+              <div style="font-size: 0.82rem; color: var(--green-success);">
+                Pipeline Status: <strong id="workflow-status-text">Ready to Execute</strong>
+              </div>
+            </div>
+
+            <!-- Pipeline Visual Stages Container -->
+            <div class="workflow-stages-grid" style="display: grid; grid-template-columns: 1fr; gap: 1.25rem;">
+              
+              <!-- STAGE 1: INGESTION & BASELINE STATS -->
+              <div class="glass-card" style="background: rgba(16, 24, 40, 0.6); padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                  <h4 style="color: var(--cyan-primary); font-size: 0.95rem; margin: 0;">Step 1: Dataset Ingestion & Baseline Statistical Summary</h4>
+                  <span class="pill-tag">Stage 1</span>
+                </div>
+                <div id="workflow-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem;">
+                  <!-- Ingestion KPIs populated here -->
+                </div>
+              </div>
+
+              <!-- STAGE 2: SHORTAGE DETECTION -->
+              <div class="glass-card" style="background: rgba(16, 24, 40, 0.6); padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                  <h4 style="color: var(--amber-warning); font-size: 0.95rem; margin: 0;">Step 2: Reserve Deficit Scanning via Linear Filter (&lt; Threshold)</h4>
+                  <span class="pill-tag" style="border-color: var(--amber-warning); color: var(--amber-warning);">Stage 2</span>
+                </div>
+                <div id="workflow-shortages-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem;">
+                  <!-- Shortage items populated here -->
+                </div>
+              </div>
+
+              <!-- STAGE 3: MULTI-KEY SORTING -->
+              <div class="glass-card" style="background: rgba(16, 24, 40, 0.6); padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                  <h4 style="color: var(--purple-accent); font-size: 0.95rem; margin: 0;">Step 3: Multi-Key Merge Sort (Composite Priority: Urgency Descending + Stock Ascending)</h4>
+                  <span class="pill-tag" style="border-color: var(--purple-accent); color: var(--purple-accent);">Stage 3</span>
+                </div>
+                <div id="workflow-prioritized-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.75rem;">
+                  <!-- Prioritized list populated here -->
+                </div>
+              </div>
+
+              <!-- STAGE 4: BINARY SEARCH TARGET LOOKUP -->
+              <div class="glass-card" style="background: rgba(16, 24, 40, 0.6); padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                  <h4 style="color: var(--cyan-primary); font-size: 0.95rem; margin: 0;">Step 4: Targeted Fast Lookup via Binary Search on Sorted Index</h4>
+                  <span class="pill-tag">Stage 4</span>
+                </div>
+                <div id="workflow-binary-search-box" style="font-size: 0.85rem; color: var(--text-muted);">
+                  Click "Execute Analysis Pipeline" above to run targeted logarithmic boundary search.
+                </div>
+              </div>
+
+              <!-- STAGE 5: LOGISTICS DIRECTIVE REPORT -->
+              <div class="glass-card" style="background: rgba(16, 185, 129, 0.08); border: 1px solid var(--green-success); padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                  <h4 style="color: var(--green-success); font-size: 1rem; margin: 0;">Step 5: Incident Commander Emergency Allocation Directive Report</h4>
+                  <span class="pill-tag" style="border-color: var(--green-success); color: var(--green-success);">Stage 5 Actionable</span>
+                </div>
+                <div id="workflow-directive-report" style="font-size: 0.88rem; line-height: 1.6;">
+                  Report generated upon pipeline execution.
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PHASE 3 - PRIORITY HEAPS -->
+      <section id="tab-heaps" class="tab-panel">
+        <div class="glass-card mb-4" style="background: linear-gradient(135deg, rgba(168, 85, 247, 0.12), rgba(245, 158, 11, 0.12)); border: 1px solid rgba(168, 85, 247, 0.3); margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem;">
+            <div>
+              <h4 style="font-family: var(--font-heading); color: #fff; margin-bottom: 0.2rem; font-size: 1.05rem;">
+                ⚡ Topic 4: Heap and Priority-Based Processing (Basic Usage Only)
+              </h4>
+              <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0;">
+                Binary Min-Heap (surfacing the most depleted commodity for replenishment in $O(1)$) and Max-Heap (dispatching life-threatening emergency requests ahead of routine requisitions).
+              </p>
+            </div>
+            <span class="pill-tag" style="border-color: var(--purple-accent); color: var(--purple-accent);">Heap Math: 2i+1 / 2i+2</span>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          
+          <!-- HEAP 1: RESOURCE REPLENISHMENT MIN-HEAP -->
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3 style="color: var(--cyan-primary);">Resource Stock Min-Heap</h3>
+                <p class="card-desc">Root always holds the commodity with the lowest available stock.</p>
+              </div>
+              <div class="actions-row">
+                <button class="btn btn-cyan" onclick="peekMinHeapUI()">👁️ Peek Min (O(1))</button>
+                <button class="btn btn-danger" onclick="extractMinHeapUI()">🔻 Requisition Resupply (O(log n))</button>
+                <button class="btn btn-secondary" onclick="resetMinHeapUI()">↻ Reset</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- Root Alert Banner -->
+              <div id="min-heap-root-banner" style="background: rgba(6, 182, 212, 0.12); border: 1px solid var(--cyan-primary); border-radius: var(--radius-sm); padding: 0.65rem 1rem; margin-bottom: 1rem; font-size: 0.85rem;">
+                <strong>Root (Minimum Stock):</strong> <span id="min-heap-root-text">Loading...</span>
+              </div>
+
+              <!-- Array Representation Display -->
+              <div style="margin-bottom: 1rem;">
+                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Contiguous Array Representation:</label>
+                <div id="min-heap-array-view" style="display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.5rem 0;">
+                  <!-- Array index cells populated here -->
+                </div>
+              </div>
+
+              <!-- Heap Nodes List View -->
+              <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Current Heap Elements (Top-to-Bottom):</label>
+              <div id="min-heap-elements-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 280px; overflow-y: auto; margin-top: 0.35rem;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- HEAP 2: EMERGENCY DISPATCH MAX-HEAP -->
+          <div class="glass-card">
+            <div class="card-header">
+              <div>
+                <h3 style="color: var(--amber-warning);">Emergency Dispatch Max-Heap</h3>
+                <p class="card-desc">Root holds the request with highest priority score: $(Urgency \times 25) + \min(Qty, 100)$.</p>
+              </div>
+              <div class="actions-row">
+                <button class="btn btn-amber" onclick="peekMaxHeapUI()">👁️ Peek Max (O(1))</button>
+                <button class="btn btn-green" onclick="extractMaxHeapUI()">⚡ Dispatch Priority Request (O(log n))</button>
+                <button class="btn btn-secondary" onclick="resetMaxHeapUI()">↻ Reset</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- Root Alert Banner -->
+              <div id="max-heap-root-banner" style="background: rgba(245, 158, 11, 0.12); border: 1px solid var(--amber-warning); border-radius: var(--radius-sm); padding: 0.65rem 1rem; margin-bottom: 1rem; font-size: 0.85rem;">
+                <strong>Root (Highest Priority Request):</strong> <span id="max-heap-root-text">Loading...</span>
+              </div>
+
+              <!-- Quick Enqueue Request Bar -->
+              <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem; margin-bottom: 1rem;">
+                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 0.4rem;">+ Enqueue New Emergency Request into Max-Heap:</label>
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.4rem;">
+                  <input type="text" id="heap-req-name" list="heap-req-datalist" placeholder="Select or type commodity name..." style="font-size: 0.8rem; padding: 0.35rem 0.5rem; background: rgba(11, 17, 31, 0.9); border: 1px solid var(--border-color); border-radius: 4px; color: #fff;">
+                  <datalist id="heap-req-datalist"></datalist>
+                  <input type="number" id="heap-req-qty" placeholder="Qty" value="40" style="font-size: 0.8rem; padding: 0.35rem 0.5rem; background: rgba(11, 17, 31, 0.9); border: 1px solid var(--border-color); border-radius: 4px; color: #fff;">
+                  <select id="heap-req-urgency" style="font-size: 0.8rem; padding: 0.35rem 0.5rem; background: rgba(11, 17, 31, 0.9); border: 1px solid var(--border-color); border-radius: 4px; color: #fff;">
+                    <option value="Critical" selected>Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                  <button class="btn btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="enqueueCustomMaxHeapUI()">+ Insert</button>
+                </div>
+              </div>
+
+              <!-- Heap Elements List View -->
+              <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Current Prioritized Queue (Extract-Max Order):</label>
+              <div id="max-heap-elements-list" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 240px; overflow-y: auto; margin-top: 0.35rem;">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB: PHASE 4 - DATA OPTIMIZATION (GREEDY APPROACH) -->
+      <section id="tab-optimization" class="tab-panel">
+        
+        <!-- Header Banner -->
+        <div class="glass-card mb-4" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.12), rgba(168, 85, 247, 0.12)); border: 1px solid rgba(236, 72, 153, 0.3); margin-bottom: 1.5rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem;">
+            <div>
+              <h4 style="font-family: var(--font-heading); color: #fff; margin-bottom: 0.2rem; font-size: 1.1rem;">
+                🎯 Phase 4: Basic Algorithmic Problem Solving for Data Optimization (CLO2)
+              </h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+                Solving core resource allocation dilemmas using <strong>Greedy Heuristics</strong> (Fractional Knapsack & Mission Scheduling) — dynamically connected to <strong>Phase 1 Linked List Inventory</strong>.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <span class="pill-tag" style="border-color: var(--green-success); color: var(--green-success); background: rgba(16, 185, 129, 0.1);">🔗 Linked to Phase 1 Manifest</span>
+              <span class="pill-tag" style="border-color: #ec4899; color: #ec4899;">Greedy O(n log n)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOPIC 1: GREEDY APPROACH -->
+        <div class="glass-card mb-4" style="margin-bottom: 1.5rem;">
+          <div class="card-header">
+            <div>
+              <h3 style="color: #ec4899;">Topic 1: Greedy Approach — Emergency Cargo Airlift (Fractional Knapsack)</h3>
+              <p class="card-desc">Greedy Choice Criterion: Maximizes total urgency points packed by sorting active Phase 1 Linked List inventory commodities by Utility Density (Value / Weight).</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn" style="background: #ec4899; color: #fff;" onclick="runGreedyCargoUI()">🚀 Run Greedy Fractional Knapsack</button>
+              <button class="btn btn-purple" onclick="runGreedyMissionsUI()">✈️ Schedule Airlift Corridors</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.25rem;">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Aircraft Payload Limit:</label>
+                <input type="number" id="greedy-capacity-input" value="250" min="50" max="600" step="25" style="width: 100px; background: rgba(11, 17, 31, 0.9); border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: #fff; padding: 0.35rem 0.6rem; font-size: 0.85rem;">
+                <span style="font-size: 0.8rem; color: var(--text-dim);">kg capacity</span>
+              </div>
+              <div id="greedy-stats-summary" style="font-size: 0.85rem; color: var(--green-success);">
+                Loaded: <strong id="greedy-weight-val">0</strong> kg | Captured Urgency: <strong id="greedy-value-val">0</strong> pts | Fill: <strong id="greedy-fill-val">0%</strong>
+              </div>
+            </div>
+
+            <!-- Greedy Decision Timeline & Packed Cards -->
+            <div id="greedy-decision-cards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem;">
+              <!-- Populated by app.js -->
+            </div>
+
+            <!-- Mission Scheduler Sub-section (collapsible or below) -->
+            <div id="greedy-missions-container" style="display: none; margin-top: 1.25rem; background: rgba(16, 24, 40, 0.7); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: var(--radius-sm); padding: 1rem;">
+              <h4 style="color: var(--purple-accent); font-size: 0.95rem; margin-top: 0; margin-bottom: 0.5rem;">✈️ Emergency Airlift Mission Schedule (Interval Activity Selection):</h4>
+              <div id="greedy-missions-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem;"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- TAB 9: LIVE CONSOLE / TEST SUITE -->
+      <section id="tab-console" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Interactive Python CLI & Verification Terminal</h3>
+              <p class="card-desc">Real-time terminal output executing the verified Python 3.14 resource allocation algorithms.</p>
+            </div>
+            <div class="actions-row">
+              <button class="btn btn-cyan" onclick="triggerPythonPhase1()">Run Phase 1 Suite</button>
+              <button class="btn btn-purple" onclick="triggerPythonPhase2()">Run Phase 2 Suite</button>
+              <button class="btn btn-green" onclick="triggerPythonPhase3()">Run Phase 3 Suite</button>
+              <button class="btn" style="background: #ec4899; color: #fff;" onclick="triggerPythonPhase4()">Run Phase 4 Suite</button>
+              <button class="btn btn-secondary" onclick="clearConsole()">Clear Screen</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="interactive-terminal" id="main-terminal">
+              <div class="term-line term-cyan">Disaster Resource Allocation System [Version 4.0.0 — Pure Resource Engine]</div>
+              <div class="term-line term-gray">Python 3.14 DSA Environment Ready. Phases 1, 2, 3, and 4 Loaded.</div>
+
+              <div class="term-line term-gray">Type commands or click the demo buttons to view execution.</div>
+              <div class="term-line mt-2"><span class="term-prompt">dras@root:~$</span> <span class="term-cursor"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: ADD LINKED LIST RESOURCE NODE -->
+  <div class="modal-overlay" id="add-node-modal" style="display:none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3 id="modal-node-title">Add Resource Batch (Linked List Node)</h3>
+        <button class="btn-close" onclick="closeModal('add-node-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Resource ID:</label>
+          <input type="text" id="modal-res-id" placeholder="e.g. RES-101" oninput="onModalResourceIdInput(this.value)">
+          <div id="modal-existing-badge" style="display:none; margin-top:0.4rem; font-size:0.75rem; color:var(--cyan-primary); background:rgba(6,182,212,0.12); padding:6px 10px; border-radius:4px; border:1px solid rgba(6,182,212,0.3); line-height:1.4;">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Resource Commodity Name:</label>
+          <input type="text" id="modal-res-name" placeholder="e.g. Portable Oxygen Concentrators">
+        </div>
+        <div class="form-group">
+          <label>Commodity Category:</label>
+          <input type="text" id="modal-res-cat" placeholder="e.g. Medical / Critical Care">
+        </div>
+        <div class="two-col-grid">
+          <div class="form-group">
+            <label id="modal-total-label">Total Stock Units:</label>
+            <input type="number" id="modal-res-total" placeholder="100" min="1" oninput="onModalTotalStockInput(this.value)">
+          </div>
+          <div class="form-group">
+            <label id="modal-avail-label">Available Units:</label>
+            <input type="number" id="modal-res-avail" placeholder="100" min="1">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Priority / Urgency Level:</label>
+          <select id="modal-res-urg">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High" selected>High</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </div>
+        <div class="form-group" id="modal-pos-group">
+          <label>Insertion Position:</label>
+          <div class="radio-row">
+            <label><input type="radio" name="insert-pos" value="end" checked> At End (Tail: O(n))</label>
+            <label><input type="radio" name="insert-pos" value="start"> At Beginning (Head: O(1))</label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('add-node-modal')">Cancel</button>
+        <button class="btn btn-primary" id="modal-submit-btn" onclick="confirmAddNode()">Insert Resource Node</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD BST RESOURCE RECORD -->
+  <div class="modal-overlay" id="add-bst-resource-modal" style="display:none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>Insert Resource into Catalog BST</h3>
+        <button class="btn-close" onclick="closeModal('add-bst-resource-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Resource ID (Numeric Search Key):</label>
+          <input type="number" id="modal-bst-res-id" placeholder="e.g. 140">
+        </div>
+        <div class="form-group">
+          <label>Commodity Name:</label>
+          <input type="text" id="modal-bst-res-name" placeholder="e.g. Surgical Dressing Packs">
+        </div>
+        <div class="two-col-grid">
+          <div class="form-group">
+            <label>Category:</label>
+            <input type="text" id="modal-bst-res-cat" placeholder="e.g. Medical Supplies">
+          </div>
+          <div class="form-group">
+            <label>Warehouse Bay:</label>
+            <input type="text" id="modal-bst-res-bay" placeholder="e.g. Bay-F3">
+          </div>
+        </div>
+        <div class="two-col-grid">
+          <div class="form-group">
+            <label>Total Stock Capacity:</label>
+            <input type="number" id="modal-bst-res-total" placeholder="500">
+          </div>
+          <div class="form-group">
+            <label>Available Stock:</label>
+            <input type="number" id="modal-bst-res-avail" placeholder="150">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('add-bst-resource-modal')">Cancel</button>
+        <button class="btn btn-green" onclick="confirmAddBstResource()">Insert into BST</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD GRAPH LOGISTICS NODE -->
+  <div class="modal-overlay" id="add-graph-node-modal" style="display:none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>+ Add Logistics Depot / Node</h3>
+        <button class="btn-close" onclick="closeModal('add-graph-node-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Facility / Node Name:</label>
+          <input type="text" id="modal-node-name" placeholder="e.g. Coastal Relief Hub Echo">
+        </div>
+        <div class="form-group">
+          <label>Facility Classification / Type:</label>
+          <select id="modal-node-type">
+            <option value="hub">Central Logistics Hub (Purple)</option>
+            <option value="depot" selected>Regional Depot (Dark Slate)</option>
+            <option value="center">Allocation Center (Cyan)</option>
+            <option value="air">Air Freight Logistics Base (Amber)</option>
+          </select>
+        </div>
+        <div class="two-col-grid">
+          <div class="form-group">
+            <label>X Position (50 – 750, optional):</label>
+            <input type="number" id="modal-node-x" placeholder="Random auto-fit">
+          </div>
+          <div class="form-group">
+            <label>Y Position (50 – 380, optional):</label>
+            <input type="number" id="modal-node-y" placeholder="Random auto-fit">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('add-graph-node-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmAddGraphNode()">Add Node to Network</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD GRAPH ROUTE / EDGE -->
+  <div class="modal-overlay" id="add-graph-edge-modal" style="display:none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>+ Connect Transport Route (Edge)</h3>
+        <button class="btn-close" onclick="closeModal('add-graph-edge-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="two-col-grid">
+          <div class="form-group">
+            <label>Origin Node (From):</label>
+            <select id="modal-edge-from"></select>
+          </div>
+          <div class="form-group">
+            <label>Destination Node (To):</label>
+            <select id="modal-edge-to"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Transport Distance (km):</label>
+          <input type="number" id="modal-edge-dist" value="15" min="1" max="500">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('add-graph-edge-modal')">Cancel</button>
+        <button class="btn btn-purple" onclick="confirmAddGraphEdge()">Connect Route</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE GRAPH NODE -->
+  <div class="modal-overlay" id="delete-graph-node-modal" style="display:none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>✕ Delete Logistics Node</h3>
+        <button class="btn-close" onclick="closeModal('delete-graph-node-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Select Node to Remove:</label>
+          <select id="modal-delete-node-name"></select>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem;">⚠️ All connected routes (edges) to this node will also be removed.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('delete-graph-node-modal')">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmDeleteGraphNode()">Delete Node</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE GRAPH EDGE / ROUTE -->
+  <div class="modal-overlay" id="delete-graph-edge-modal" style="display:none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>✕ Delete Transport Route (Edge)</h3>
+        <button class="btn-close" onclick="closeModal('delete-graph-edge-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Select Route to Remove:</label>
+          <select id="modal-delete-edge-select" style="width:100%;"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('delete-graph-edge-modal')">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmDeleteGraphEdge()">Delete Route</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD COMMAND TREE NODE -->
+  <div class="modal-overlay" id="add-command-node-modal" style="display:none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>+ Insert Command Authority Node</h3>
+        <button class="btn-close" onclick="closeModal('add-command-node-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Node ID (Unique, no spaces):</label>
+          <input type="text" id="modal-cmd-id" placeholder="e.g. east_lead">
+        </div>
+        <div class="two-col-grid">
+          <div class="form-group">
+            <label>Authority Role:</label>
+            <input type="text" id="modal-cmd-role" placeholder="e.g. Eastern Hub Director">
+          </div>
+          <div class="form-group">
+            <label>Officer Name:</label>
+            <input type="text" id="modal-cmd-name" placeholder="e.g. Maj. Priya">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Location:</label>
+          <input type="text" id="modal-cmd-loc" placeholder="e.g. Eastern Operations Depot">
+        </div>
+        <div class="two-col-grid">
+          <div class="form-group">
+            <label>Parent Node ID:</label>
+            <select id="modal-cmd-parent"></select>
+          </div>
+          <div class="form-group">
+            <label>Insert as:</label>
+            <select id="modal-cmd-side">
+              <option value="left">Left Child</option>
+              <option value="right">Right Child</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('add-command-node-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmAddCommandNode()">Insert Node</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE COMMAND TREE NODE -->
+  <div class="modal-overlay" id="delete-command-node-modal" style="display:none;">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>✕ Delete Command Authority Node</h3>
+        <button class="btn-close" onclick="closeModal('delete-command-node-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Select Node to Remove (only leaf nodes can be deleted):</label>
+          <select id="modal-delete-cmd-node"></select>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem;">⚠️ Only leaf nodes (with no children) can be removed to maintain tree integrity.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('delete-command-node-modal')">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmDeleteCommandNode()">Delete Node</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
